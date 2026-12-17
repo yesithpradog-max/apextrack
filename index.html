@@ -4,11 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
-  <title>ApexTrack AI — Entreno, Nutrición & TDEE Adaptativo</title>
+  <title>ApexTrack — Entreno, Nutrición & TDEE Adaptativo</title>
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="lucide.min.js"></script>
   <script src="chart.min.js"></script>
+  <script src="workout.js"></script>
   <link rel="stylesheet" href="styles.css">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
@@ -61,7 +62,7 @@
         <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
       </div>
       <div class="min-w-0">
-        <h1 class="text-sm font-extrabold tracking-tight text-white leading-none truncate">APEX<span class="text-emerald-400">TRACK</span> <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 align-middle">IA</span></h1>
+        <h1 class="text-sm font-extrabold tracking-tight text-white leading-none truncate">APEX<span class="text-emerald-400">TRACK</span></h1>
         <p id="headerDateLabel" class="text-[11px] text-zinc-400 font-medium mt-0.5 capitalize truncate"></p>
       </div>
     </div>
@@ -95,7 +96,7 @@
       <div class="bg-slatecard border border-zinc-800/90 rounded-2xl p-4 shadow-xl">
         <div class="flex items-center justify-between mb-3 gap-2">
           <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <i data-lucide="flame" class="w-4 h-4 text-emerald-400"></i> Prescripción IA Diaria
+            <i data-lucide="flame" class="w-4 h-4 text-emerald-400"></i> Meta de hoy
           </h2>
           <span id="dashGoalBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Mantenimiento</span>
         </div>
@@ -155,7 +156,7 @@
 
         <div id="aiPrescriptionBanner" class="mt-3 pt-2.5 border-t border-zinc-800/80 text-[11px] text-zinc-300 flex items-start gap-2">
           <i data-lucide="brain-circuit" class="w-4 h-4 text-blue-400 shrink-0 mt-0.5"></i>
-          <span id="aiPrescriptionText">Motor IA activo: metas calculadas desde tu perfil y adaptadas a tu tendencia de peso y pasos.</span>
+          <span id="aiPrescriptionText">Metas calculadas desde tu perfil y adaptadas a tu tendencia de peso y pasos.</span>
         </div>
       </div>
 
@@ -196,7 +197,7 @@
         <div class="flex items-start justify-between mb-2 gap-2">
           <div>
             <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              <i data-lucide="cpu" class="w-4 h-4 text-emerald-400"></i> Calibrador TDEE Real (IA)
+              <i data-lucide="cpu" class="w-4 h-4 text-emerald-400"></i> Calibrador TDEE real
             </h2>
             <p class="text-[11px] text-zinc-400 mt-0.5">Media móvil 7 días vs. 7 días previos</p>
           </div>
@@ -236,71 +237,36 @@
         </div>
       </div>
 
-      <!-- AI Decision & Cycle Diagnosis Card -->
-      <div class="bg-slatecard border border-blue-500/30 rounded-2xl p-4 shadow-xl space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <i data-lucide="sparkles" class="w-4 h-4 text-blue-400"></i> Diagnóstico IA del Ciclo
-          </h2>
-        </div>
-        <div id="aiCycleDiagnosis" class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 leading-relaxed whitespace-pre-line"></div>
+      <div class="bg-slatecard border border-blue-500/30 rounded-2xl p-4 shadow-xl space-y-2">
+        <h2 class="text-sm font-bold text-white">Cómo va tu peso</h2>
+        <p id="weightAnalysis" class="text-xs text-zinc-200 leading-relaxed"></p>
       </div>
 
     </section>
 
     <!-- ==================== TAB 2: ENTRENO ==================== -->
     <section id="tab-workout" class="hidden space-y-4">
-
-      <div class="bg-slatecard border border-zinc-800/90 rounded-2xl p-4 shadow-xl space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold text-white flex items-center gap-2">
-            <i data-lucide="dumbbell" class="w-4 h-4 text-emerald-400"></i> Sesión de Entrenamiento
-          </h2>
-          <button type="button" onclick="openRoutineModal()" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
-            <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i> Nueva Rutina
-          </button>
-        </div>
-
-        <div class="flex gap-2">
-          <select id="routineSelect" onchange="loadRoutineIntoDay(this.value)" class="flex-1 bg-surface border border-zinc-800 text-xs font-semibold text-white rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-500">
-            <option value="">-- Cargar plantilla de rutina --</option>
-          </select>
-          <button type="button" onclick="toggleTimerDrawer()" class="px-3 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-emerald-400 text-xs font-bold flex items-center gap-1.5 active:scale-95">
-            <i data-lucide="timer" class="w-4 h-4"></i> Descanso
-          </button>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <div class="bg-surface rounded-xl p-2 text-center border border-zinc-800/70">
-            <p class="text-[10px] text-zinc-400">Ejercicios</p>
-            <p id="workoutExCount" class="text-sm font-extrabold text-white">0</p>
-          </div>
-          <div class="bg-surface rounded-xl p-2 text-center border border-zinc-800/70">
-            <p class="text-[10px] text-zinc-400">Series</p>
-            <p id="workoutSetCount" class="text-sm font-extrabold text-blue-400">0</p>
-          </div>
-          <div class="bg-surface rounded-xl p-2 text-center border border-zinc-800/70">
-            <p class="text-[10px] text-zinc-400">Volumen Total</p>
-            <p id="workoutTotalVol" class="text-sm font-extrabold text-emerald-400">0 kg</p>
-          </div>
-        </div>
+      <div id="wkBody" class="space-y-3"></div>
+      <div id="floatingTimer" class="hidden bg-slatecard border border-emerald-500/40 rounded-2xl p-3.5 shadow-xl space-y-2.5">
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="timer" class="w-4 h-4 text-emerald-400"></i>
+        <span id="timerDisplay" class="text-xl font-extrabold font-mono text-white tracking-wider">01:30</span>
       </div>
-
-      <div class="bg-slatecard border border-zinc-800/90 rounded-2xl p-4 shadow-xl space-y-2.5">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-bold text-zinc-300">Añadir Ejercicio</label>
-          <button type="button" onclick="openNewExerciseModal()" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">+ Crear ejercicio</button>
-        </div>
-        <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-2.5"></i>
-          <input type="text" id="exerciseSearchInput" oninput="filterExerciseDropdown()" onfocus="showExerciseDropdown()" placeholder="Buscar press banca, sentadilla, jalón..." class="w-full bg-surface border border-zinc-800 text-xs text-white rounded-xl pl-9 pr-3 py-2.5 focus:outline-none focus:border-emerald-500">
-          <div id="exerciseDropdown" class="hidden absolute z-20 left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-zinc-900 border border-zinc-700 rounded-xl shadow-2xl divide-y divide-zinc-800"></div>
-        </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="startStopTimer()" id="btnTimerToggle" class="px-3 py-1 rounded-lg bg-emerald-500 text-zinc-950 text-xs font-bold">Iniciar</button>
+        <button type="button" onclick="resetTimer(90)" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+        
       </div>
-
-      <div id="workoutExercisesContainer" class="space-y-3"></div>
-
-      <div class="bg-slatecard border border-zinc-800/90 rounded-2xl p-4 shadow-xl space-y-3">
+    </div>
+    <div class="grid grid-cols-4 gap-1.5">
+      <button type="button" onclick="addTimerSeconds(30)" class="py-1.5 rounded-lg bg-surface border border-zinc-800 text-[11px] font-bold text-zinc-200 hover:border-emerald-500">+30s</button>
+      <button type="button" onclick="setTimerPreset(90)" class="py-1.5 rounded-lg bg-surface border border-zinc-800 text-[11px] font-bold text-zinc-200 hover:border-emerald-500">1:30</button>
+      <button type="button" onclick="setTimerPreset(120)" class="py-1.5 rounded-lg bg-surface border border-zinc-800 text-[11px] font-bold text-zinc-200 hover:border-emerald-500">2:00</button>
+      <button type="button" onclick="setTimerPreset(180)" class="py-1.5 rounded-lg bg-surface border border-zinc-800 text-[11px] font-bold text-zinc-200 hover:border-emerald-500">3:00</button>
+    </div>
+  </div>
+      <div id="strengthCard" class="bg-slatecard border border-zinc-800/90 rounded-2xl p-4 shadow-xl space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-bold text-white flex items-center gap-2 shrink-0">
             <i data-lucide="line-chart" class="w-4 h-4 text-blue-400"></i> Evolución 1RM
@@ -310,8 +276,8 @@
         <div class="h-44 w-full">
           <canvas id="strengthChart"></canvas>
         </div>
+        <p id="strengthAnalysis" class="text-xs text-zinc-200 leading-relaxed"></p>
       </div>
-
     </section>
 
     <!-- ==================== TAB 3: NUTRICIÓN ==================== -->
@@ -337,7 +303,7 @@
       <div class="bg-gradient-to-br from-slatecard to-zinc-900 border border-blue-500/30 rounded-2xl p-4 shadow-xl space-y-2.5">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
-            <i data-lucide="sparkles" class="w-4 h-4 text-blue-400"></i> Estimador IA de Comidas
+            <i data-lucide="sparkles" class="w-4 h-4 text-blue-400"></i> Estimador de comidas
           </h3>
           <select id="aiMealSlot" class="bg-surface border border-zinc-800 text-[10px] font-semibold text-zinc-200 rounded-lg px-2 py-1 focus:outline-none">
             <option value="Desayuno">Desayuno</option>
@@ -348,7 +314,7 @@
         </div>
         <textarea id="aiMealInput" rows="2" placeholder="Ej: 200g de carne asada, 1 papa mediana cocida y 1 cucharada de aceite..." class="w-full bg-surface border border-zinc-800 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500 resize-none"></textarea>
         <button type="button" onclick="estimateMealWithAI()" id="btnEstimateMeal" class="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition">
-          <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Estimar macros con IA
+          <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Estimar macros
         </button>
         <div id="aiMealPreview" class="hidden bg-zinc-950 border border-emerald-500/40 rounded-xl p-3 space-y-2"></div>
       </div>
@@ -365,7 +331,7 @@
           <h2 class="text-sm font-bold text-white flex items-center gap-2">
             <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i> Mi Perfil Deportivo y Corporal
           </h2>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">IA Activa</span>
+
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -425,30 +391,30 @@
             </select>
           </div>
           <div class="col-span-2">
-            <label class="text-[10px] text-zinc-400 font-semibold">Restricciones / Notas para la IA</label>
+            <label class="text-[10px] text-zinc-400 font-semibold">Lesiones, gustos, presupuesto y horarios</label>
             <textarea id="profNotes" rows="2" placeholder="Ej: Prefiero comidas rápidas, sin lácteos, enfoque en fuerza..." class="w-full mt-1 bg-surface border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 resize-none"></textarea>
           </div>
         </div>
 
         <button type="button" onclick="saveProfileAndRecalculate()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold active:scale-[0.98] transition">
-          Guardar perfil y recalcular con IA
+          Guardar y recalcular
         </button>
 
         <div class="grid grid-cols-4 gap-2 pt-2 border-t border-zinc-800">
           <div class="bg-surface rounded-lg p-2 text-center">
-            <p class="text-[9px] text-zinc-400">Kcal IA</p>
+            <p class="text-[9px] text-zinc-400">Kcal</p>
             <p id="targetCalDisplay" class="text-xs font-extrabold text-white mt-0.5">2400</p>
           </div>
           <div class="bg-surface rounded-lg p-2 text-center">
-            <p class="text-[9px] text-emerald-400">Prot IA</p>
+            <p class="text-[9px] text-emerald-400">Prot</p>
             <p id="targetProtDisplay" class="text-xs font-extrabold text-white mt-0.5">165g</p>
           </div>
           <div class="bg-surface rounded-lg p-2 text-center">
-            <p class="text-[9px] text-blue-400">Carb IA</p>
+            <p class="text-[9px] text-blue-400">Carb</p>
             <p id="targetCarbDisplay" class="text-xs font-extrabold text-white mt-0.5">270g</p>
           </div>
           <div class="bg-surface rounded-lg p-2 text-center">
-            <p class="text-[9px] text-amber-400">Grasa IA</p>
+            <p class="text-[9px] text-amber-400">Grasa</p>
             <p id="targetFatDisplay" class="text-xs font-extrabold text-white mt-0.5">73g</p>
           </div>
         </div>
@@ -475,7 +441,7 @@
 
       <div class="bg-slatecard border border-zinc-800/90 rounded-2xl p-4 shadow-xl space-y-2.5">
         <h2 class="text-sm font-bold text-white">Conexión con Gemini</h2>
-        <p class="text-[11px] text-zinc-400">Pega tu clave de Google AI Studio. Se guarda solo en este celular y no sale en el respaldo. Lo que consultes y los datos del diagnóstico de Inicio se envían a Google.</p>
+        <p class="text-[11px] text-zinc-400">Pega tu clave de Google AI Studio. Se guarda solo en este celular y no sale en el respaldo. Lo que consultes, con tus registros, se envía a Google.</p>
         <input type="password" id="geminiKeyInput" autocomplete="off" placeholder="Tu clave de API" class="w-full bg-surface border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
         <div class="grid grid-cols-3 gap-2">
           <button type="button" onclick="saveGeminiKey()" class="col-span-2 py-2 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-extrabold active:scale-95">Guardar y probar</button>
@@ -488,25 +454,7 @@
   </main>
 
   <!-- ==================== FLOATING REST TIMER ==================== -->
-  <div id="floatingTimer" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md bg-zinc-900/95 border border-zinc-700 backdrop-blur-lg rounded-2xl p-3 shadow-2xl">
-    <div class="flex items-center justify-between mb-2">
-      <div class="flex items-center gap-2">
-        <i data-lucide="timer" class="w-4 h-4 text-emerald-400"></i>
-        <span id="timerDisplay" class="text-xl font-extrabold font-mono text-white tracking-wider">01:30</span>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button type="button" onclick="startStopTimer()" id="btnTimerToggle" class="px-3 py-1 rounded-lg bg-emerald-500 text-zinc-950 text-xs font-bold">Iniciar</button>
-        <button type="button" onclick="resetTimer(0)" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
-        <button type="button" onclick="toggleTimerDrawer()" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-      </div>
-    </div>
-    <div class="grid grid-cols-4 gap-1.5">
-      <button type="button" onclick="addTimerSeconds(30)" class="py-1.5 rounded-lg bg-surface border border-zinc-800 text-[11px] font-bold text-zinc-200 hover:border-emerald-500">+30s</button>
-      <button type="button" onclick="setTimerPreset(90)" class="py-1.5 rounded-lg bg-surface border border-zinc-800 text-[11px] font-bold text-zinc-200 hover:border-emerald-500">1:30</button>
-      <button type="button" onclick="setTimerPreset(120)" class="py-1.5 rounded-lg bg-surface border border-zinc-800 text-[11px] font-bold text-zinc-200 hover:border-emerald-500">2:00</button>
-      <button type="button" onclick="setTimerPreset(180)" class="py-1.5 rounded-lg bg-surface border border-zinc-800 text-[11px] font-bold text-zinc-200 hover:border-emerald-500">3:00</button>
-    </div>
-  </div>
+  
 
   <!-- ==================== FLOATING AI ASSISTANT BUBBLE & PANEL ==================== -->
   <button type="button" onclick="toggleAiAssistant()" id="aiBubbleBtn" class="fixed bottom-20 right-4 z-40 w-13 h-13 p-3.5 rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-white shadow-2xl shadow-blue-600/30 hover:scale-105 active:scale-95 transition flex items-center justify-center" aria-label="Asistente IA">
@@ -620,33 +568,6 @@
     </div>
   </div>
 
-  <div id="newExModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slatecard border border-zinc-800 w-full max-w-md rounded-2xl p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-white">Crear Ejercicio Personalizado</h3>
-        <button type="button" onclick="closeModal('newExModal')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <input type="text" id="newExName" placeholder="Nombre del ejercicio" class="w-full bg-surface border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
-      <select id="newExGroup" class="w-full bg-surface border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
-        <option>Pecho</option><option>Espalda</option><option>Piernas</option><option>Hombros</option><option>Brazos</option><option>Core</option>
-      </select>
-      <button type="button" onclick="saveNewExercise()" class="w-full py-2.5 rounded-xl bg-blue-500 text-white text-xs font-bold">Añadir ejercicio</button>
-    </div>
-  </div>
-
-  <div id="routineModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slatecard border border-zinc-800 w-full max-w-md rounded-2xl p-4 space-y-3 max-h-[80vh] flex flex-col">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-white">Crear Plantilla de Rutina</h3>
-        <button type="button" onclick="closeModal('routineModal')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <input type="text" id="routineNameInput" placeholder="Nombre (ej. Torso A, Push, Pierna)" class="w-full bg-surface border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
-      <p class="text-[10px] text-zinc-400">Selecciona los ejercicios de la rutina:</p>
-      <div id="routineExCheckboxes" class="overflow-y-auto space-y-1.5 max-h-56 pr-1"></div>
-      <button type="button" onclick="saveRoutine()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-extrabold">Guardar Rutina</button>
-    </div>
-  </div>
-
   <!-- ==================== FIXED BOTTOM NAVIGATION (4 TABS) ==================== -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 glass-nav border-t border-zinc-800/90 safe-bottom">
     <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
@@ -683,12 +604,16 @@
     const GEMINI_KEY = 'apextrack_gemini_key';
     const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash']; // primero el más rápido
 
-    async function askGemini(prompt, asJson) {
+    const SMART_MODELS = ['gemini-3.5-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite']; // primero el más capaz
+    const parseJson = raw => JSON.parse(raw.replace(/^```(?:json)?|```$/g, '').trim());
+
+    async function askGemini(prompt, asJson, opts = {}) {
+      const models = opts.models || GEMINI_MODELS;
       const key = localStorage.getItem(GEMINI_KEY);
       let limit;
       try {
         let res;
-        for (const model of GEMINI_MODELS) {
+        for (const model of models) {
           // Cada modelo tiene su propio tiempo límite
           const control = new AbortController();
           clearTimeout(limit);
@@ -698,13 +623,14 @@
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
               body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
+                contents: opts.contents || [{ parts: [{ text: prompt }] }],
+                ...(opts.system ? { systemInstruction: { parts: [{ text: opts.system }] } } : {}),
                 ...(asJson ? { generationConfig: { responseMimeType: 'application/json' } } : {})
               }),
               signal: control.signal
             });
           } catch (e) {
-            if (e.name === 'AbortError' && model !== GEMINI_MODELS.at(-1)) continue;
+            if (e.name === 'AbortError' && model !== models.at(-1)) continue;
             throw e;
           }
           // Si un modelo no existe, está saturado o sin cupo, prueba el siguiente
@@ -746,9 +672,6 @@
         const context = `Datos de la persona: ${JSON.stringify(profile)}. Metas de hoy: ${JSON.stringify(state.targets)}.`;
         if (taskType === 'assistant_chat') {
           return await askGemini(`Eres el asistente de una app de entreno y nutrición. Responde en español, con palabras sencillas y en máximo 120 palabras. No des diagnósticos médicos. ${context} Pregunta: ${JSON.stringify(payload.question)}`);
-        }
-        if (taskType === 'cycle_diagnosis') {
-          return await askGemini(`Eres un entrenador y orientador de nutrición. Con estos datos escribe un diagnóstico en español sencillo, máximo 4 líneas que empiecen con •, sin inventar datos que falten. ${context} Resumen calculado por la app: ${payload.summary}`);
         }
       } catch (e) {
         console.warn(e);
@@ -824,40 +747,12 @@
       avocado: { name: 'Aguacate', cal: 160, p: 2.0, c: 8.5, f: 14.7, fib: 6.7 }
     };
 
-    const DEFAULT_EXERCISES = [
-      { id: 'e1', name: 'Press de banca con barra', group: 'Pecho' },
-      { id: 'e2', name: 'Press inclinado con mancuernas', group: 'Pecho' },
-      { id: 'e3', name: 'Fondos en paralelas', group: 'Pecho' },
-      { id: 'e4', name: 'Aperturas en polea', group: 'Pecho' },
-      { id: 'e5', name: 'Dominadas pronas', group: 'Espalda' },
-      { id: 'e6', name: 'Jalón al pecho', group: 'Espalda' },
-      { id: 'e7', name: 'Remo con barra', group: 'Espalda' },
-      { id: 'e8', name: 'Remo en polea baja', group: 'Espalda' },
-      { id: 'e9', name: 'Sentadilla libre con barra', group: 'Piernas' },
-      { id: 'e10', name: 'Prensa de piernas', group: 'Piernas' },
-      { id: 'e11', name: 'Peso muerto rumano', group: 'Piernas' },
-      { id: 'e12', name: 'Curl femoral tumbado', group: 'Piernas' },
-      { id: 'e13', name: 'Extensiones de cuádriceps', group: 'Piernas' },
-      { id: 'e14', name: 'Elevación de talones', group: 'Piernas' },
-      { id: 'e15', name: 'Press militar con barra', group: 'Hombros' },
-      { id: 'e16', name: 'Elevaciones laterales', group: 'Hombros' },
-      { id: 'e17', name: 'Face pull', group: 'Hombros' },
-      { id: 'e18', name: 'Curl de bíceps con barra', group: 'Brazos' },
-      { id: 'e19', name: 'Extensión de tríceps en polea', group: 'Brazos' },
-      { id: 'e20', name: 'Plancha abdominal', group: 'Core' }
-    ];
-
-    const DEFAULT_ROUTINES = [
-      { id: 'r1', name: 'Torso A', exercises: ['e1', 'e7', 'e2', 'e6', 'e16', 'e18', 'e19'] },
-      { id: 'r2', name: 'Pierna A', exercises: ['e9', 'e11', 'e10', 'e12', 'e13', 'e14'] }
-    ];
-
     let state = {
       profile: { name: '', age: 25, height: 175, weight: 75, bodyFat: '', sex: 'M', trainDays: 4, activity: 1.55, goal: 'maint', notes: '' },
       targets: { cal: 2400, p: 165, c: 270, f: 73, fib: 30 },
       foods: [...DEFAULT_FOODS],
       exercises: [...DEFAULT_EXERCISES],
-      routines: [...DEFAULT_ROUTINES],
+      plan: { days: [], exercises: {} },
       days: {}
     };
 
@@ -916,13 +811,16 @@
         targets: { ...base.targets }
       };
       Object.keys(base.targets).forEach(k => { if (num(data.targets?.[k]) > 0) out.targets[k] = num(data.targets[k]); });
-      ['foods', 'exercises', 'routines'].forEach(k => {
-        const items = list(data[k]).filter(x => safeId(x.id) && typeof x.name === 'string');
-        if (items.length) out[k] = items;
-      });
+      const items = k => list(data[k]).filter(x => safeId(x.id) && typeof x.name === 'string');
+      if (items('foods').length) out.foods = items('foods');
       out.foods.forEach(f => ['cal', 'p', 'c', 'f', 'fib'].forEach(k => f[k] = num(f[k])));
-      out.exercises.forEach(e => e.group = String(e.group || ''));
-      out.routines.forEach(r => r.exercises = (Array.isArray(r.exercises) ? r.exercises : []).filter(safeId));
+      // El catálogo viene con la app; del respaldo solo se toman los ejercicios que creó la persona
+      const known = new Set(base.exercises.map(e => e.id));
+      out.exercises = base.exercises.concat(items('exercises').filter(e => !known.has(e.id))
+        .map(e => ({ ...e, group: String(e.group || 'Otros'), cat: String(e.cat || 'Core'), custom: true })));
+      const plan = isObj(data.plan) ? data.plan : {};
+      out.plan = { days: (Array.isArray(plan.days) ? plan.days : []).filter(d => Number.isInteger(d) && d >= 0 && d <= 6), exercises: {} };
+      for (let d = 0; d <= 6; d++) if (Array.isArray(plan.exercises?.[d])) out.plan.exercises[d] = plan.exercises[d].filter(safeId);
       out.days = {};
       Object.entries(isObj(data.days) ? data.days : {}).forEach(([date, d]) => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isObj(d)) return;
@@ -1032,8 +930,8 @@
         const fib = Math.max(25, Math.round((cal / 1000) * 14));
 
         const reason = telemetry.realTdee
-          ? `IA adaptativa calibrada con tu TDEE real (${telemetry.realTdee} kcal) y media de pasos (${telemetry.sCurr ? Math.round(telemetry.sCurr) : 'sin registro'}).`
-          : `IA inicial basada en tu perfil (${latestW} kg, objetivo ${({ cut: 'definición', recomp: 'recomposición', maint: 'mantenimiento', bulk: 'volumen' })[p.goal]}). Añade peso y comidas 14 días para calibración exacta.`;
+          ? `Calculado con tu gasto real (${telemetry.realTdee} kcal) y media de pasos (${telemetry.sCurr ? Math.round(telemetry.sCurr) : 'sin registro'}).`
+          : `Basado en tu perfil (${latestW} kg, objetivo ${({ cut: 'definición', recomp: 'recomposición', maint: 'mantenimiento', bulk: 'volumen' })[p.goal]}). Añade peso y comidas 14 días para calibración exacta.`;
 
         state.targets = { cal, p: prot, c: carb, f: fat, fib };
         return { targets: state.targets, reason, telemetry };
@@ -1046,17 +944,17 @@
           const w = parseFloat(currentSet.w);
           const rir = String(currentSet.rir || '2');
           if (rir === '4+' || rir === '3') {
-            return `IA sugiere: +${w >= 60 ? 2.5 : 1.25} kg en la próxima serie (RIR alto).`;
+            return `Sugerencia: +${w >= 60 ? 2.5 : 1.25} kg en la próxima serie (RIR alto).`;
           }
           if (rir === '0') {
-            return `IA sugiere: mantén ${w} kg o descansa 2-3 min; estás al límite (RIR 0).`;
+            return `Sugerencia: mantén ${w} kg o descansa 2-3 min; estás al límite (RIR 0).`;
           }
-          return `IA sugiere: mantén ${w} kg buscando 1-2 reps más o RIR 1-2.`;
+          return `Sugerencia: mantén ${w} kg buscando 1-2 reps más o RIR 1-2.`;
         }
         if (last) {
-          return `IA base: referencia previa ${last.text}. Apunta a +1 rep o +1.25-2.5 kg con igual RIR.`;
+          return `Referencia ${last.text}. Apunta a +1 rep o +1.25-2.5 kg con igual RIR.`;
         }
-        return `IA base: registra peso, repeticiones y RIR (0-4+) para calcular tu sobrecarga progresiva.`;
+        return `Registra peso, repeticiones y RIR (0-4+) para calcular tu sobrecarga progresiva.`;
       },
 
       estimateMealFromText(text) {
@@ -1107,34 +1005,6 @@
           cal: Math.round(total.cal), p: +total.p.toFixed(1), c: +total.c.toFixed(1), f: +total.f.toFixed(1), fib: +total.fib.toFixed(1),
           found, unknown
         };
-      },
-
-      generateCycleDiagnosis() {
-        const { wCurr, wPrev, cCurr, sCurr, realTdee, deltaW } = this.getRecentWeightAndIntake();
-        const tg = state.targets;
-        const lines = [];
-
-        if (realTdee) {
-          lines.push(`• Gasto real calibrado: ~${realTdee} kcal/día (ingesta media 7d: ${Math.round(cCurr)} kcal, variación semanal: ${deltaW >= 0 ? '+' : ''}${deltaW.toFixed(2)} kg).`);
-        } else {
-          lines.push(`• Calibración en curso: registra peso matinal y comidas para calcular tu TDEE real exacto.`);
-        }
-
-        lines.push(`• Meta IA activa hoy: ${tg.cal} kcal · ${tg.p}g proteína · ${tg.c}g carbos · ${tg.f}g grasas.`);
-
-        if (sCurr !== null) {
-          lines.push(`• Actividad diaria: promedio de ${Math.round(sCurr)} pasos/día.`);
-        }
-
-        if (state.profile.goal === 'cut' && deltaW !== null && deltaW > -0.2) {
-          lines.push(`• Ajuste sugerido: tu pérdida de peso es lenta (<0.2 kg/sem). Reduce ~120-150 kcal o suma +1,500 pasos diarios.`);
-        } else if (state.profile.goal === 'bulk' && deltaW !== null && deltaW < 0.15) {
-          lines.push(`• Ajuste sugerido: superávit suave o insuficiente para subir limpio. Añade +150-200 kcal (priorizando carbohidratos pre/post entreno).`);
-        } else {
-          lines.push(`• Ajuste sugerido: mantén adherencia a tu proteína (${tg.p}g) y busca sobrecarga progresiva en tus ejercicios clave.`);
-        }
-
-        return lines.join('\n');
       },
 
       answerAssistant(question) {
@@ -1217,6 +1087,7 @@
       });
       if (tab === 'dashboard') renderDashboard();
       if (tab === 'workout') renderWorkout();
+      if (tab !== 'workout') wk.view = 'week';
       if (tab === 'nutrition') renderNutrition();
       if (tab === 'settings') renderSettings();
       if (tab === 'history') renderHistory();
@@ -1361,7 +1232,8 @@
 
       calculateAndRenderTDEE();
       renderWeightChart();
-      refreshDiagnosis();
+      const points = getPastDates(14).map(date => ({ date, value: parseFloat(state.days[date]?.bio?.weight) })).filter(p => p.value > 0);
+      document.getElementById('weightAnalysis').textContent = describeTrend(points, 'Tu peso', 'Anota tu peso en ayunas y aquí verás hacia dónde va.');
     }
 
     function saveBiomarkers() {
@@ -1454,28 +1326,6 @@
       });
     }
 
-    // El diagnóstico se calcula solo. Con clave de Gemini, solo vuelve a consultar cuando cambian los datos.
-    const DIAG_KEY = 'apextrack_diag';
-    let diagBusy = false, diagFailedAt = 0;
-
-    async function refreshDiagnosis() {
-      const box = document.getElementById('aiCycleDiagnosis');
-      const summary = ApexAIEngine.generateCycleDiagnosis();
-      const signature = `${currentDate}|${summary}`;
-      let saved = null;
-      try { saved = JSON.parse(localStorage.getItem(DIAG_KEY)); } catch (e) {}
-      const hasKey = !!localStorage.getItem(GEMINI_KEY);
-      if (hasKey && saved?.signature === signature) { box.textContent = saved.text; return; }
-      box.textContent = summary;
-      if (!hasKey || diagBusy || Date.now() - diagFailedAt < 10 * 60 * 1000) return;
-      diagBusy = true;
-      const external = await window.EXTERNAL_AI_HOOK('cycle_diagnosis', { summary, silent: true });
-      diagBusy = false;
-      if (!external) { diagFailedAt = Date.now(); return; }
-      localStorage.setItem(DIAG_KEY, JSON.stringify({ signature, text: external.replace(/\*\*/g, '') }));
-      refreshDiagnosis();
-    }
-
     // ==================== WORKOUT MODULE ====================
     function calcEpley1RM(w, r) {
       if (!w || !r) return 0;
@@ -1497,251 +1347,7 @@
       return null;
     }
 
-    function renderWorkout() {
-      const day = ensureDay(currentDate);
-      const rSel = document.getElementById('routineSelect');
-      rSel.innerHTML = '<option value="">-- Cargar plantilla de rutina --</option>' +
-        state.routines.map(r => `<option value="${r.id}">${esc(r.name)} (${r.exercises.length} ej.)</option>`).join('');
-
-      let totalSets = 0;
-      let totalVol = 0;
-      const container = document.getElementById('workoutExercisesContainer');
-      container.innerHTML = '';
-
-      if (!day.workout.length) {
-        container.innerHTML = `<div class="bg-slatecard border border-dashed border-zinc-800 rounded-2xl p-8 text-center">
-          <i data-lucide="dumbbell" class="w-8 h-8 text-zinc-600 mx-auto mb-2"></i>
-          <p class="text-xs text-zinc-400">No hay ejercicios registrados hoy.<br>Busca uno arriba o carga una plantilla de rutina.</p>
-        </div>`;
-      } else {
-        day.workout.forEach((entry, exIdx) => {
-          const exMeta = state.exercises.find(e => e.id === entry.exId) || { name: 'Ejercicio', group: '' };
-          const ghost = getLastSessionStats(entry.exId);
-          const aiTip = ApexAIEngine.suggestNextSet(entry.exId, entry.sets);
-          let exVol = 0, best1RM = 0;
-          entry.sets.forEach(s => {
-            const w = parseFloat(s.w) || 0, r = parseInt(s.r) || 0;
-            exVol += w * r;
-            best1RM = Math.max(best1RM, calcEpley1RM(w, r));
-            if (w > 0 && r > 0) totalSets++;
-          });
-          totalVol += exVol;
-
-          const card = document.createElement('div');
-          card.className = 'bg-slatecard border border-zinc-800/90 rounded-2xl p-3.5 shadow-xl space-y-2.5';
-          card.innerHTML = `
-            <div class="flex items-start justify-between">
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="text-sm font-bold text-white">${esc(exMeta.name)}</h3>
-                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400">${esc(exMeta.group)}</span>
-                </div>
-                <p class="text-[11px] text-emerald-400/90 mt-0.5 font-medium flex items-center gap-1">
-                  <i data-lucide="ghost" class="w-3 h-3"></i>
-                  ${ghost ? `Última vez: ${esc(ghost.text)}` : 'Sin historial previo (¡primera marca!)'}
-                </p>
-              </div>
-              <button type="button" onclick="removeWorkoutExercise(${exIdx})" class="text-zinc-500 hover:text-red-400 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-            </div>
-
-            <div class="text-[10px] text-blue-300 bg-blue-500/10 border border-blue-500/20 rounded-lg px-2.5 py-1.5 font-medium">
-              ${esc(aiTip)}
-            </div>
-
-            <div class="grid grid-cols-12 gap-1.5 text-[10px] text-zinc-500 font-bold text-center px-1">
-              <div class="col-span-1">#</div>
-              <div class="col-span-3">Peso (kg)</div>
-              <div class="col-span-3">Reps</div>
-              <div class="col-span-3">RIR</div>
-              <div class="col-span-2"></div>
-            </div>
-
-            <div class="space-y-1.5">
-              ${entry.sets.map((s, sIdx) => `
-                <div class="grid grid-cols-12 gap-1.5 items-center">
-                  <div class="col-span-1 text-center text-xs font-bold text-zinc-400">${sIdx + 1}</div>
-                  <div class="col-span-3">
-                    <input type="number" step="0.5" value="${esc(s.w)}" onchange="updateSet(${exIdx},${sIdx},'w',this.value)" placeholder="kg" class="w-full bg-surface border border-zinc-800 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
-                  </div>
-                  <div class="col-span-3">
-                    <input type="number" value="${esc(s.r)}" onchange="updateSet(${exIdx},${sIdx},'r',this.value)" placeholder="reps" class="w-full bg-surface border border-zinc-800 rounded-lg py-1.5 text-center text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
-                  </div>
-                  <div class="col-span-3">
-                    <select onchange="updateSet(${exIdx},${sIdx},'rir',this.value)" class="w-full bg-surface border border-zinc-800 rounded-lg py-1.5 text-center text-xs font-bold text-zinc-200 focus:outline-none">
-                      ${['0','1','2','3','4+'].map(opt => `<option value="${opt}" ${String(s.rir)===opt?'selected':''}>${opt}</option>`).join('')}
-                    </select>
-                  </div>
-                  <div class="col-span-2 flex justify-center gap-1">
-                    <button type="button" onclick="removeSet(${exIdx},${sIdx})" class="p-1 text-zinc-600 hover:text-red-400"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-
-            <div class="flex items-center justify-between pt-2 border-t border-zinc-800/80">
-              <button type="button" onclick="addSet(${exIdx})" class="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">+ Añadir serie</button>
-              <div class="text-[10px] text-zinc-400">
-                1RM est: <b class="text-blue-400">${best1RM.toFixed(1)} kg</b> · Vol: <b class="text-white">${exVol.toFixed(0)} kg</b>
-              </div>
-            </div>
-          `;
-          container.appendChild(card);
-        });
-      }
-
-      document.getElementById('workoutExCount').textContent = day.workout.length;
-      document.getElementById('workoutSetCount').textContent = totalSets;
-      document.getElementById('workoutTotalVol').textContent = `${Math.round(totalVol)} kg`;
-
-      const scSel = document.getElementById('strengthChartExSelect');
-      const prevVal = scSel.value;
-      scSel.innerHTML = state.exercises.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('');
-      if (prevVal) scSel.value = prevVal;
-      renderStrengthChart();
-      lucide.createIcons();
-    }
-
-    function showExerciseDropdown() { filterExerciseDropdown(); document.getElementById('exerciseDropdown').classList.remove('hidden'); }
-    function filterExerciseDropdown() {
-      const q = document.getElementById('exerciseSearchInput').value.toLowerCase();
-      const dd = document.getElementById('exerciseDropdown');
-      const list = state.exercises.filter(e => e.name.toLowerCase().includes(q) || e.group.toLowerCase().includes(q));
-      dd.innerHTML = list.map(e => `
-        <button type="button" onclick="addExerciseToWorkout('${e.id}')" class="w-full text-left px-3 py-2.5 hover:bg-zinc-800 flex items-center justify-between">
-          <span class="text-xs font-semibold text-white">${esc(e.name)}</span>
-          <span class="text-[10px] text-zinc-400">${esc(e.group)}</span>
-        </button>`).join('');
-      dd.classList.remove('hidden');
-    }
-
-    function addExerciseToWorkout(exId) {
-      const day = ensureDay(currentDate);
-      day.workout.push({ exId, sets: [{ w: '', r: '', rir: '2' }] });
-      document.getElementById('exerciseDropdown').classList.add('hidden');
-      document.getElementById('exerciseSearchInput').value = '';
-      saveState();
-      renderWorkout();
-    }
-
-    function removeWorkoutExercise(idx) {
-      ensureDay(currentDate).workout.splice(idx, 1);
-      saveState();
-      renderWorkout();
-    }
-
-    function addSet(exIdx) {
-      const sets = ensureDay(currentDate).workout[exIdx].sets;
-      const last = sets[sets.length - 1] || { w: '', r: '', rir: '2' };
-      sets.push({ w: last.w, r: last.r, rir: last.rir });
-      saveState();
-      renderWorkout();
-    }
-
-    function removeSet(exIdx, sIdx) {
-      ensureDay(currentDate).workout[exIdx].sets.splice(sIdx, 1);
-      saveState();
-      renderWorkout();
-    }
-
-    function updateSet(exIdx, sIdx, field, val) {
-      ensureDay(currentDate).workout[exIdx].sets[sIdx][field] = val;
-      saveState();
-      renderWorkout();
-    }
-
-    function loadRoutineIntoDay(rId) {
-      if (!rId) return;
-      const r = state.routines.find(x => x.id === rId);
-      if (!r) return;
-      const day = ensureDay(currentDate);
-      r.exercises.forEach(exId => {
-        if (!day.workout.some(w => w.exId === exId)) {
-          day.workout.push({ exId, sets: [{ w: '', r: '', rir: '2' }] });
-        }
-      });
-      saveState();
-      renderWorkout();
-      showToast(`Rutina "${r.name}" cargada`);
-    }
-
-    function openNewExerciseModal() { document.getElementById('newExModal').classList.remove('hidden'); }
-    function saveNewExercise() {
-      const name = document.getElementById('newExName').value.trim();
-      const group = document.getElementById('newExGroup').value;
-      if (!name) return;
-      state.exercises.push({ id: 'e' + Date.now(), name, group });
-      saveState();
-      closeModal('newExModal');
-      document.getElementById('newExName').value = '';
-      renderWorkout();
-      showToast('Ejercicio creado');
-    }
-
-    function openRoutineModal() {
-      document.getElementById('routineExCheckboxes').innerHTML = state.exercises.map(e => `
-        <label class="flex items-center gap-2 bg-surface p-2 rounded-lg text-xs text-white cursor-pointer">
-          <input type="checkbox" value="${e.id}" class="accent-emerald-500">
-          <span>${esc(e.name)} <small class="text-zinc-500">(${esc(e.group)})</small></span>
-        </label>`).join('');
-      document.getElementById('routineModal').classList.remove('hidden');
-    }
-
-    function saveRoutine() {
-      const name = document.getElementById('routineNameInput').value.trim();
-      const checked = Array.from(document.querySelectorAll('#routineExCheckboxes input:checked')).map(i => i.value);
-      if (!name || !checked.length) return showToast('Escribe un nombre y elige ejercicios');
-      state.routines.push({ id: 'r' + Date.now(), name, exercises: checked });
-      saveState();
-      closeModal('routineModal');
-      document.getElementById('routineNameInput').value = '';
-      renderWorkout();
-      showToast('Rutina guardada');
-    }
-
-    function renderStrengthChart() {
-      const exId = document.getElementById('strengthChartExSelect').value;
-      if (!exId) return;
-      const dates = Object.keys(state.days).sort();
-      const labels = [], data1RM = [];
-      dates.forEach(d => {
-        const entry = (state.days[d].workout || []).find(w => w.exId === exId);
-        if (entry && entry.sets.length) {
-          let best = 0;
-          entry.sets.forEach(s => {
-            const w = parseFloat(s.w) || 0, r = parseInt(s.r) || 0;
-            best = Math.max(best, calcEpley1RM(w, r));
-          });
-          if (best > 0) {
-            labels.push(d.slice(5));
-            data1RM.push(+best.toFixed(1));
-          }
-        }
-      });
-
-      const ctx = document.getElementById('strengthChart').getContext('2d');
-      if (strengthChartInst) strengthChartInst.destroy();
-      strengthChartInst = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: labels.length ? labels : ['Sin datos'],
-          datasets: [{ label: '1RM Estimado (kg)', data: data1RM.length ? data1RM : [0], borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.15)', fill: true, tension: 0.3 }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#a1a1aa', font: { size: 10 } } } },
-          scales: {
-            x: { ticks: { color: '#71717a', font: { size: 9 } }, grid: { color: '#1f1f23' } },
-            y: { ticks: { color: '#71717a', font: { size: 9 } }, grid: { color: '#1f1f23' } }
-          }
-        }
-      });
-    }
-
     // ==================== REST TIMER ====================
-    function toggleTimerDrawer() {
-      document.getElementById('floatingTimer').classList.toggle('hidden');
-      updateTimerUI();
-    }
     function updateTimerUI() {
       const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
       const s = (timerSeconds % 60).toString().padStart(2, '0');
@@ -2017,7 +1623,7 @@
       if (!pendingAiMeal) return;
       const slot = document.getElementById('aiMealSlot').value;
       ensureDay(currentDate).meals[slot].push({
-        name: `✨ ${pendingAiMeal.name}`, grams: 1, qtyLabel: 'Estimación IA',
+        name: `✨ ${pendingAiMeal.name}`, grams: 1, qtyLabel: 'Estimación',
         cal: +pendingAiMeal.cal || 0, p: +pendingAiMeal.p || 0, c: +pendingAiMeal.c || 0, f: +pendingAiMeal.f || 0, fib: +pendingAiMeal.fib || 0
       });
       saveState();
@@ -2117,7 +1723,7 @@
       ApexAIEngine.computeAdaptiveTargets();
       saveState();
       syncTargetDisplays();
-      showToast('Perfil guardado y metas recalculadas por IA');
+      showToast('Perfil guardado y metas recalculadas');
     }
 
     function exportBackupJSON() {
@@ -2156,16 +1762,9 @@
       if (confirm('¿Seguro que deseas borrar todo tu historial local? Exporta un respaldo antes si lo necesitas.')) {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(GEMINI_KEY);
-        localStorage.removeItem(DIAG_KEY);
         location.reload();
       }
     }
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('#exerciseSearchInput') && !e.target.closest('#exerciseDropdown')) {
-        document.getElementById('exerciseDropdown')?.classList.add('hidden');
-      }
-    });
 
     // ==================== BURBUJA MOVIBLE ====================
     function makeBubbleDraggable() {
