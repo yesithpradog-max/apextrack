@@ -685,24 +685,32 @@
     // ==================== CONEXION CON GEMINI ====================
     // La clave NO va en este código: cada persona la pega en Perfil y queda solo en su celular.
     const GEMINI_KEY = 'apextrack_gemini_key';
-    const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
+    const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash']; // primero el más rápido
 
     async function askGemini(prompt, asJson) {
       const key = localStorage.getItem(GEMINI_KEY);
-      const control = new AbortController();
-      const limit = setTimeout(() => control.abort(), 30000);
+      let limit;
       try {
         let res;
         for (const model of GEMINI_MODELS) {
-          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              ...(asJson ? { generationConfig: { responseMimeType: 'application/json' } } : {})
-            }),
-            signal: control.signal
-          });
+          // Cada modelo tiene su propio tiempo límite
+          const control = new AbortController();
+          clearTimeout(limit);
+          limit = setTimeout(() => control.abort(), 25000);
+          try {
+            res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                ...(asJson ? { generationConfig: { responseMimeType: 'application/json' } } : {})
+              }),
+              signal: control.signal
+            });
+          } catch (e) {
+            if (e.name === 'AbortError' && model !== GEMINI_MODELS.at(-1)) continue;
+            throw e;
+          }
           // Si un modelo no existe, está saturado o sin cupo, prueba el siguiente
           if (![404, 429, 500, 503].includes(res.status)) break;
           await new Promise(r => setTimeout(r, 1000));
