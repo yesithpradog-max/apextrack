@@ -71,15 +71,6 @@
         <span>App</span>
       </button>
 
-    <div class="order-last w-full flex items-center justify-center gap-1.5">
-      <button type="button" onclick="changeGlobalDate(-1)" class="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white active:scale-95" aria-label="Día anterior">
-        <i data-lucide="chevron-left" class="w-4 h-4"></i>
-      </button>
-      <input type="date" id="globalDatePicker" onchange="setGlobalDate(this.value)" class="bg-zinc-900 border border-zinc-800 text-zinc-200 text-xs font-medium rounded-lg px-2 py-1.5 focus:outline-none focus:border-emerald-500">
-      <button type="button" onclick="changeGlobalDate(1)" class="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white active:scale-95" aria-label="Día siguiente">
-        <i data-lucide="chevron-right" class="w-4 h-4"></i>
-      </button>
-    </div>
   </header>
 
   <!-- TOAST NOTIFICATION -->
@@ -90,6 +81,12 @@
 
   <!-- MAIN CONTAINER -->
   <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+
+    <div id="pastBanner" class="hidden rounded-xl bg-amber-500/15 border border-amber-500/30 px-3 py-2 flex items-center justify-between gap-2">
+      <p class="text-xs text-amber-300">Estás viendo <b id="pastBannerDate"></b></p>
+      <button type="button" onclick="openDay(getTodayStr(), 'dashboard')" class="text-xs font-bold text-white underline">Volver a hoy</button>
+    </div>
+    <section id="tab-history" class="hidden space-y-3"></section>
 
     <!-- ==================== TAB 1: DASHBOARD ==================== -->
     <section id="tab-dashboard" class="space-y-4">
@@ -168,18 +165,16 @@
           <h2 class="text-sm font-bold text-white flex items-center gap-2">
             <i data-lucide="heart-pulse" class="w-4 h-4 text-blue-400"></i> Biomarcadores del Día
           </h2>
-          <button type="button" onclick="saveBiomarkers()" class="text-xs font-bold px-3 py-1 rounded-lg bg-emerald-500 text-zinc-950 hover:bg-emerald-400 active:scale-95 transition">
-            Guardar
-          </button>
+          <span class="text-[10px] text-zinc-500">Se guarda solo</span>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
           <div class="bg-surface border border-zinc-800 rounded-xl p-2.5">
             <label class="text-[10px] text-zinc-400 font-semibold block mb-1">Peso ayunas (kg)</label>
-            <input type="number" step="0.1" id="bioWeight" placeholder="75.0" class="w-full bg-transparent text-base font-bold text-white focus:outline-none">
+            <input type="number" step="0.1" id="bioWeight" onchange="saveBiomarkers()" placeholder="75.0" class="w-full bg-transparent text-base font-bold text-white focus:outline-none">
           </div>
           <div class="bg-surface border border-zinc-800 rounded-xl p-2.5">
             <label class="text-[10px] text-zinc-400 font-semibold block mb-1">Sueño (1-5)</label>
-            <select id="bioSleep" class="w-full bg-surface text-base font-bold text-white focus:outline-none">
+            <select id="bioSleep" onchange="saveBiomarkers()" class="w-full bg-surface text-base font-bold text-white focus:outline-none">
               <option value="">--</option>
               <option value="1">1</option>
               <option value="2">2</option>
@@ -190,7 +185,7 @@
           </div>
           <div class="bg-surface border border-zinc-800 rounded-xl p-2.5">
             <label class="text-[10px] text-zinc-400 font-semibold block mb-1">Pasos</label>
-            <input type="number" id="bioSteps" placeholder="8500" class="w-full bg-transparent text-base font-bold text-white focus:outline-none">
+            <input type="number" id="bioSteps" onchange="saveBiomarkers()" placeholder="8500" class="w-full bg-transparent text-base font-bold text-white focus:outline-none">
           </div>
         </div>
       </div>
@@ -247,9 +242,6 @@
           <h2 class="text-sm font-bold text-white flex items-center gap-2">
             <i data-lucide="sparkles" class="w-4 h-4 text-blue-400"></i> Diagnóstico IA del Ciclo
           </h2>
-          <button type="button" onclick="runCycleDiagnosis()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-lg shadow-blue-500/20 hover:opacity-95 active:scale-95 flex items-center gap-1.5">
-            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> Evaluar ahora
-          </button>
         </div>
         <div id="aiCycleDiagnosis" class="p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-200 leading-relaxed whitespace-pre-line"></div>
       </div>
@@ -483,7 +475,7 @@
 
       <div class="bg-slatecard border border-zinc-800/90 rounded-2xl p-4 shadow-xl space-y-2.5">
         <h2 class="text-sm font-bold text-white">Conexión con Gemini</h2>
-        <p class="text-[11px] text-zinc-400">Pega tu clave de Google AI Studio. Se guarda solo en este celular y no sale en el respaldo. Lo que consultes se envía a Google.</p>
+        <p class="text-[11px] text-zinc-400">Pega tu clave de Google AI Studio. Se guarda solo en este celular y no sale en el respaldo. Lo que consultes y los datos del diagnóstico de Inicio se envían a Google.</p>
         <input type="password" id="geminiKeyInput" autocomplete="off" placeholder="Tu clave de API" class="w-full bg-surface border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
         <div class="grid grid-cols-3 gap-2">
           <button type="button" onclick="saveGeminiKey()" class="col-span-2 py-2 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-extrabold active:scale-95">Guardar y probar</button>
@@ -657,7 +649,7 @@
 
   <!-- ==================== FIXED BOTTOM NAVIGATION (4 TABS) ==================== -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 glass-nav border-t border-zinc-800/90 safe-bottom">
-    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+    <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
       <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center gap-1 text-emerald-400">
         <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
         <span class="text-[10px] font-bold">Inicio</span>
@@ -669,6 +661,10 @@
       <button type="button" onclick="switchTab('nutrition')" data-tab="nutrition" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500">
         <i data-lucide="utensils" class="w-5 h-5"></i>
         <span class="text-[10px] font-bold">Nutrición</span>
+      </button>
+      <button type="button" onclick="switchTab('history')" data-tab="history" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500">
+        <i data-lucide="history" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold">Historial</span>
       </button>
       <button type="button" onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center justify-center gap-1 text-zinc-500">
         <i data-lucide="user" class="w-5 h-5"></i>
@@ -756,7 +752,7 @@
         }
       } catch (e) {
         console.warn(e);
-        showToast(`Gemini: ${e.message}. Usé el cálculo de la app.`);
+        if (!payload.silent) showToast(`Gemini: ${e.message}. Usé el cálculo de la app.`);
       }
       return null;
     };
@@ -1004,7 +1000,8 @@
 
       computeAdaptiveTargets() {
         const p = state.profile;
-        const latestW = parseFloat(ensureDay(currentDate).bio.weight) || parseFloat(p.weight) || 75;
+        const lastDay = Object.keys(state.days).filter(d => d <= currentDate && parseFloat(state.days[d].bio?.weight) > 0).sort().pop();
+        const latestW = parseFloat(state.days[lastDay]?.bio.weight) || parseFloat(p.weight) || 75;
         const bf = parseFloat(p.bodyFat);
         let bmr;
         if (!isNaN(bf) && bf > 3 && bf < 65) {
@@ -1036,7 +1033,7 @@
 
         const reason = telemetry.realTdee
           ? `IA adaptativa calibrada con tu TDEE real (${telemetry.realTdee} kcal) y media de pasos (${telemetry.sCurr ? Math.round(telemetry.sCurr) : 'sin registro'}).`
-          : `IA inicial basada en tu perfil (${latestW} kg, objetivo ${p.goal}). Añade peso y comidas 14 días para calibración exacta.`;
+          : `IA inicial basada en tu perfil (${latestW} kg, objetivo ${({ cut: 'definición', recomp: 'recomposición', maint: 'mantenimiento', bulk: 'volumen' })[p.goal]}). Añade peso y comidas 14 días para calibración exacta.`;
 
         state.targets = { cal, p: prot, c: carb, f: fat, fib };
         return { targets: state.targets, reason, telemetry };
@@ -1206,7 +1203,11 @@
 
     // ==================== NAVIGATION ====================
     function switchTab(tab) {
-      ['dashboard', 'workout', 'nutrition', 'settings'].forEach(t => {
+      // Inicio e Historial siempre vuelven a hoy
+      if (tab === 'dashboard' || tab === 'history') currentDate = getTodayStr();
+      updateDateLabel();
+      updatePastBanner();
+      ['dashboard', 'workout', 'nutrition', 'history', 'settings'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1218,28 +1219,83 @@
       if (tab === 'workout') renderWorkout();
       if (tab === 'nutrition') renderNutrition();
       if (tab === 'settings') renderSettings();
+      if (tab === 'history') renderHistory();
       lucide.createIcons();
     }
 
-    function setGlobalDate(val) {
-      if (!val) return;
-      currentDate = val;
-      updateDateLabel();
-      renderDashboard();
-      renderWorkout();
-      renderNutrition();
+    function formatDay(dateStr) {
+      return new Date(dateStr + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
     }
 
-    function changeGlobalDate(delta) {
-      const d = new Date(currentDate + 'T12:00:00');
-      d.setDate(d.getDate() + delta);
-      currentDate = toDateStr(d);
-      document.getElementById('globalDatePicker').value = currentDate;
-      updateDateLabel();
-      renderDashboard();
-      renderWorkout();
-      renderNutrition();
+    function updatePastBanner() {
+      const past = currentDate !== getTodayStr();
+      document.getElementById('pastBanner').classList.toggle('hidden', !past);
+      if (past) document.getElementById('pastBannerDate').textContent = formatDay(currentDate);
     }
+
+    function openDay(dateStr, tab) {
+      currentDate = dateStr;
+      switchTab(tab);
+      window.scrollTo(0, 0);
+    }
+
+    function renderHistory() {
+      const today = getTodayStr();
+      const hasData = d => {
+        const day = state.days[d];
+        return day && (day.bio.weight || day.bio.steps || day.bio.sleep || day.workout.length || MEAL_SLOTS.some(s => day.meals[s].length));
+      };
+      const week = getPastDates(8, today).slice(0, 7).reverse(); // los 7 días anteriores a hoy
+      const older = Object.keys(state.days).filter(d => d < week[6] && hasData(d)).sort().reverse();
+      const avg = values => values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+      const cals = week.map(d => getDayTotals(d).cal).filter(v => v > 0);
+      const weights = week.map(d => parseFloat(state.days[d]?.bio.weight)).filter(v => v > 0);
+      const trained = week.filter(d => state.days[d]?.workout.length).length;
+      const box = (label, value) => `<div class="bg-surface border border-zinc-800 rounded-xl p-2.5 text-center"><p class="text-[10px] text-zinc-400">${label}</p><p class="text-sm font-bold text-white">${value}</p></div>`;
+
+      const dayCard = d => {
+        const t = getDayTotals(d);
+        const day = state.days[d];
+        const details = !hasData(d) ? 'Sin registros' : [
+          `${Math.round(t.cal)} kcal`, `${Math.round(t.p)} g proteína`,
+          day.bio.weight && `${esc(day.bio.weight)} kg`, day.bio.steps && `${esc(day.bio.steps)} pasos`,
+          day.workout.length && `${day.workout.length} ejercicios`
+        ].filter(Boolean).join(' · ');
+        return `<div class="bg-slatecard border border-zinc-800/90 rounded-2xl p-3.5 space-y-2">
+          <div><p class="text-sm font-bold text-white capitalize">${formatDay(d)}</p><p class="text-[11px] text-zinc-400">${details}</p></div>
+          <div class="flex gap-2">
+            <button type="button" onclick="openDay('${d}', 'nutrition')" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-[11px] font-bold text-emerald-400">Comidas</button>
+            <button type="button" onclick="openDay('${d}', 'workout')" class="px-3 py-1.5 rounded-lg bg-zinc-800 text-[11px] font-bold text-blue-400">Entreno</button>
+          </div>
+        </div>`;
+      };
+
+      document.getElementById('tab-history').innerHTML = `
+        <div class="bg-slatecard border border-zinc-800/90 rounded-2xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold text-white">Últimos 7 días</h2>
+          <div class="grid grid-cols-3 gap-2">
+            ${box('Calorías por día', cals.length ? Math.round(avg(cals)) : '--')}
+            ${box('Peso medio', weights.length ? avg(weights).toFixed(1) + ' kg' : '--')}
+            ${box('Días de entreno', trained)}
+          </div>
+        </div>
+        ${week.map(dayCard).join('')}
+        ${older.slice(0, 60).map(dayCard).join('')}`;
+    }
+
+    // Si cambia el día con la app abierta, pasa sola al día nuevo
+    let knownToday = getTodayStr();
+    function syncToday() {
+      const today = getTodayStr();
+      if (today === knownToday) return;
+      const wasOnToday = currentDate === knownToday;
+      knownToday = today;
+      if (wasOnToday) currentDate = today;
+      const active = document.querySelector('.nav-btn.text-emerald-400')?.dataset.tab || 'dashboard';
+      switchTab(active);
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) syncToday(); });
+    setInterval(syncToday, 60000);
 
     function updateDateLabel() {
       const d = new Date(currentDate + 'T12:00:00');
@@ -1305,7 +1361,7 @@
 
       calculateAndRenderTDEE();
       renderWeightChart();
-      document.getElementById('aiCycleDiagnosis').textContent = ApexAIEngine.generateCycleDiagnosis();
+      refreshDiagnosis();
     }
 
     function saveBiomarkers() {
@@ -1315,7 +1371,7 @@
       day.bio.steps = parseInt(document.getElementById('bioSteps').value) || '';
       saveState();
       renderDashboard();
-      showToast('Biomarcadores guardados y recalibrados por IA');
+      showToast('Guardado');
     }
 
     function getPastDates(n, fromDate = currentDate) {
@@ -1398,16 +1454,26 @@
       });
     }
 
-    async function runCycleDiagnosis() {
-      renderDashboard();
+    // El diagnóstico se calcula solo. Con clave de Gemini, solo vuelve a consultar cuando cambian los datos.
+    const DIAG_KEY = 'apextrack_diag';
+    let diagBusy = false, diagFailedAt = 0;
+
+    async function refreshDiagnosis() {
       const box = document.getElementById('aiCycleDiagnosis');
       const summary = ApexAIEngine.generateCycleDiagnosis();
-      const date = currentDate;
-      box.textContent = 'Analizando...';
-      const external = await window.EXTERNAL_AI_HOOK('cycle_diagnosis', { summary });
-      if (date !== currentDate) return;
-      box.textContent = external ? external.replace(/\*\*/g, '') : summary;
-      if (external || !localStorage.getItem(GEMINI_KEY)) showToast('Diagnóstico actualizado');
+      const signature = `${currentDate}|${summary}`;
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(DIAG_KEY)); } catch (e) {}
+      const hasKey = !!localStorage.getItem(GEMINI_KEY);
+      if (hasKey && saved?.signature === signature) { box.textContent = saved.text; return; }
+      box.textContent = summary;
+      if (!hasKey || diagBusy || Date.now() - diagFailedAt < 10 * 60 * 1000) return;
+      diagBusy = true;
+      const external = await window.EXTERNAL_AI_HOOK('cycle_diagnosis', { summary, silent: true });
+      diagBusy = false;
+      if (!external) { diagFailedAt = Date.now(); return; }
+      localStorage.setItem(DIAG_KEY, JSON.stringify({ signature, text: external.replace(/\*\*/g, '') }));
+      refreshDiagnosis();
     }
 
     // ==================== WORKOUT MODULE ====================
@@ -1967,6 +2033,30 @@
       const panel = document.getElementById('aiAssistantPanel');
       panel.classList.toggle('hidden');
       lucide.createIcons();
+      placeAiPanel();
+    }
+
+    // El chat se abre junto a la burbuja: arriba o abajo de ella, donde haya más espacio
+    function placeAiPanel() {
+      const panel = document.getElementById('aiAssistantPanel');
+      if (panel.classList.contains('hidden')) return;
+      const b = document.getElementById('aiBubbleBtn').getBoundingClientRect();
+      // visualViewport es la parte de la pantalla que no tapa el teclado
+      const view = window.visualViewport;
+      const top = (view ? view.offsetTop : 0) + 8;
+      const bottom = (view ? view.offsetTop + view.height : window.innerHeight) - 8;
+      const above = Math.min(b.top - 8, bottom) - top;
+      const below = bottom - Math.max(b.bottom + 8, top);
+      const openUp = above >= below;
+      let height = Math.min(openUp ? above : below, window.innerHeight * 0.65);
+      let y = openUp ? Math.min(b.top - 8, bottom) - height : Math.max(b.bottom + 8, top);
+      // Si con el teclado no cabe a un lado, usa todo el espacio visible
+      if (height < 240) { height = bottom - top; y = top; }
+      const wide = window.innerWidth >= 640;
+      Object.assign(panel.style, {
+        top: `${y}px`, bottom: 'auto', height: `${height}px`, maxHeight: 'none',
+        left: wide ? `${b.left + b.width / 2 < window.innerWidth / 2 ? 16 : window.innerWidth - 400}px` : '', right: wide ? 'auto' : ''
+      });
     }
 
     async function sendAiAssistantMessage() {
@@ -2066,6 +2156,7 @@
       if (confirm('¿Seguro que deseas borrar todo tu historial local? Exporta un respaldo antes si lo necesitas.')) {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(GEMINI_KEY);
+        localStorage.removeItem(DIAG_KEY);
         location.reload();
       }
     }
@@ -2091,6 +2182,7 @@
           left: `${Math.min(Math.max(8, x), maxX)}px`, top: `${Math.min(Math.max(8, y), maxY)}px`,
           right: 'auto', bottom: 'auto'
         });
+        placeAiPanel();
       }
 
       function restore() {
@@ -2134,13 +2226,13 @@
       bubble.removeAttribute('onclick');
       bubble.addEventListener('touchend', (e) => e.preventDefault());
       bubble.addEventListener('click', (e) => { if (e.detail === 0) toggleAiAssistant(); });
-      window.addEventListener('resize', restore);
+      window.addEventListener('resize', () => { restore(); placeAiPanel(); });
+      window.visualViewport?.addEventListener('resize', placeAiPanel);
       restore();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
-      document.getElementById('globalDatePicker').value = currentDate;
       updateDateLabel();
       renderDashboard();
       updateInstallButton();
