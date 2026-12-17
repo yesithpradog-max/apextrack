@@ -2076,6 +2076,66 @@
       }
     });
 
+    // ==================== BURBUJA MOVIBLE ====================
+    function makeBubbleDraggable() {
+      const bubble = document.getElementById('aiBubbleBtn');
+      const POS_KEY = 'apextrack_bubble_pos';
+      let start = null, dragged = false;
+      bubble.style.touchAction = 'none';
+
+      // Deja la burbuja siempre dentro de la pantalla y sin tapar el menú de abajo
+      function place(x, y) {
+        const maxX = document.documentElement.clientWidth - bubble.offsetWidth - 8;
+        const maxY = window.innerHeight - bubble.offsetHeight - 76;
+        Object.assign(bubble.style, {
+          left: `${Math.min(Math.max(8, x), maxX)}px`, top: `${Math.min(Math.max(8, y), maxY)}px`,
+          right: 'auto', bottom: 'auto'
+        });
+      }
+
+      function restore() {
+        try {
+          const pos = JSON.parse(localStorage.getItem(POS_KEY));
+          if (pos) place(pos.left ? 0 : document.documentElement.clientWidth, pos.y * window.innerHeight);
+        } catch (e) {}
+      }
+
+      bubble.addEventListener('pointerdown', (e) => {
+        const r = bubble.getBoundingClientRect();
+        start = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top };
+        dragged = false;
+        bubble.setPointerCapture(e.pointerId);
+      });
+      bubble.addEventListener('pointermove', (e) => {
+        if (!start) return;
+        if (!dragged && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 8) return;
+        dragged = true;
+        bubble.style.transition = 'none';
+        place(e.clientX - start.dx, e.clientY - start.dy);
+      });
+      const drop = () => {
+        if (!start) return;
+        start = null;
+        bubble.style.transition = '';
+        if (!dragged) return;
+        // Al soltar se pega al borde más cercano
+        const r = bubble.getBoundingClientRect();
+        const left = r.left + r.width / 2 < document.documentElement.clientWidth / 2;
+        place(left ? 0 : document.documentElement.clientWidth, r.top);
+        localStorage.setItem(POS_KEY, JSON.stringify({ left, y: r.top / window.innerHeight }));
+      };
+      bubble.addEventListener('pointerup', drop);
+      bubble.addEventListener('pointercancel', drop);
+      // Arrastrar no debe abrir el chat
+      bubble.addEventListener('click', (e) => {
+        if (dragged) { e.stopImmediatePropagation(); e.preventDefault(); dragged = false; }
+      }, true);
+      bubble.removeAttribute('onclick');
+      bubble.addEventListener('click', toggleAiAssistant);
+      window.addEventListener('resize', restore);
+      restore();
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
       document.getElementById('globalDatePicker').value = currentDate;
@@ -2083,6 +2143,7 @@
       renderDashboard();
       updateInstallButton();
       lucide.createIcons();
+      makeBubbleDraggable();
     });
   </script>
 </body>
