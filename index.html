@@ -685,7 +685,7 @@
     // ==================== CONEXION CON GEMINI ====================
     // La clave NO va en este código: cada persona la pega en Perfil y queda solo en su celular.
     const GEMINI_KEY = 'apextrack_gemini_key';
-    const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.5-flash'];
+    const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.1-flash-lite'];
 
     async function askGemini(prompt, asJson) {
       const key = localStorage.getItem(GEMINI_KEY);
@@ -703,10 +703,12 @@
             }),
             signal: control.signal
           });
-          if (res.status !== 404) break;
+          // Si un modelo no existe, está saturado o sin cupo, prueba el siguiente
+          if (![404, 429, 500, 503].includes(res.status)) break;
+          await new Promise(r => setTimeout(r, 1000));
         }
         if (!res.ok) {
-          const why = { 400: 'la clave o la solicitud no son válidas', 401: 'la clave no es válida', 403: 'la clave no tiene permiso', 404: 'no encontré el modelo', 429: 'se acabó el cupo gratis por ahora' };
+          const why = { 400: 'la clave o la solicitud no son válidas', 401: 'la clave no es válida', 403: 'la clave no tiene permiso', 404: 'no encontré el modelo', 429: 'se acabó el cupo gratis por ahora', 500: 'Google tuvo un error, intenta en unos minutos', 503: 'Google está saturado, intenta en unos minutos' };
           throw new Error(why[res.status] || `error ${res.status} de Google`);
         }
         const data = await res.json();
