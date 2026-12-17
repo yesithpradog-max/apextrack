@@ -2113,11 +2113,14 @@
         bubble.style.transition = 'none';
         place(e.clientX - start.dx, e.clientY - start.dy);
       });
-      const drop = () => {
+      const drop = (e) => {
         if (!start) return;
         start = null;
         bubble.style.transition = '';
-        if (!dragged) return;
+        if (!dragged) {
+          if (e.type === 'pointerup') toggleAiAssistant();
+          return;
+        }
         // Al soltar se pega al borde más cercano
         const r = bubble.getBoundingClientRect();
         const left = r.left + r.width / 2 < document.documentElement.clientWidth / 2;
@@ -2126,12 +2129,11 @@
       };
       bubble.addEventListener('pointerup', drop);
       bubble.addEventListener('pointercancel', drop);
-      // Arrastrar no debe abrir el chat
-      bubble.addEventListener('click', (e) => {
-        if (dragged) { e.stopImmediatePropagation(); e.preventDefault(); dragged = false; }
-      }, true);
+      // El toque se atiende al levantar el dedo (arriba), porque algunos celulares
+      // no envían el clic justo después de arrastrar. "click" queda solo para teclado.
       bubble.removeAttribute('onclick');
-      bubble.addEventListener('click', toggleAiAssistant);
+      bubble.addEventListener('touchend', (e) => e.preventDefault());
+      bubble.addEventListener('click', (e) => { if (e.detail === 0) toggleAiAssistant(); });
       window.addEventListener('resize', restore);
       restore();
     }
