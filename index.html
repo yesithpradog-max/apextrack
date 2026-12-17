@@ -481,6 +481,16 @@
         </button>
       </div>
 
+      <div class="bg-slatecard border border-zinc-800/90 rounded-2xl p-4 shadow-xl space-y-2.5">
+        <h2 class="text-sm font-bold text-white">Conexión con Gemini</h2>
+        <p class="text-[11px] text-zinc-400">Pega tu clave de Google AI Studio. Se guarda solo en este celular y no sale en el respaldo. Lo que consultes se envía a Google.</p>
+        <input type="password" id="geminiKeyInput" autocomplete="off" placeholder="Tu clave de API" class="w-full bg-surface border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="saveGeminiKey()" class="col-span-2 py-2 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-extrabold active:scale-95">Guardar y probar</button>
+          <button type="button" onclick="deleteGeminiKey()" class="py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-bold active:scale-95">Borrar</button>
+        </div>
+        <p id="geminiStatus" class="text-[11px] text-emerald-400"></p>
+      </div>
     </section>
 
   </main>
@@ -672,10 +682,100 @@
     const STORAGE_KEY = 'apextrack_ai_v2';
     const MEAL_SLOTS = ['Desayuno', 'Almuerzo', 'Cena', 'Snacks'];
 
-    // Hook para que Claude conecte su propio proveedor/endpoint de IA si desea reemplazar el motor local
+    // ==================== CONEXION CON GEMINI ====================
+    // La clave NO va en este código: cada persona la pega en Perfil y queda solo en su celular.
+    const GEMINI_KEY = 'apextrack_gemini_key';
+    const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3.5-flash'];
+
+    async function askGemini(prompt, asJson) {
+      const key = localStorage.getItem(GEMINI_KEY);
+      const control = new AbortController();
+      const limit = setTimeout(() => control.abort(), 30000);
+      try {
+        let res;
+        for (const model of GEMINI_MODELS) {
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              ...(asJson ? { generationConfig: { responseMimeType: 'application/json' } } : {})
+            }),
+            signal: control.signal
+          });
+          if (res.status !== 404) break;
+        }
+        if (!res.ok) {
+          const why = { 400: 'la clave o la solicitud no son válidas', 401: 'la clave no es válida', 403: 'la clave no tiene permiso', 404: 'no encontré el modelo', 429: 'se acabó el cupo gratis por ahora' };
+          throw new Error(why[res.status] || `error ${res.status} de Google`);
+        }
+        const data = await res.json();
+        const text = (data.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+        if (!text) throw new Error('Gemini no devolvió respuesta');
+        return text;
+      } catch (e) {
+        if (e.name === 'AbortError') throw new Error('Gemini tardó demasiado');
+        if (e instanceof TypeError) throw new Error('sin conexión con Gemini');
+        throw e;
+      } finally {
+        clearTimeout(limit);
+      }
+    }
+
+    // Devuelve null si no hay clave o algo falla, y la app usa sus reglas locales
     window.EXTERNAL_AI_HOOK = async function(taskType, payload) {
+      if (!localStorage.getItem(GEMINI_KEY)) return null;
+      try {
+        if (taskType === 'estimate_meal') {
+          const raw = await askGemini(`Eres un estimador de nutrición en Colombia. Calcula los macros de la comida descrita. Si no dicen cocido, asume pesos en crudo o seco. Responde solo JSON: {"cal":número,"p":número,"c":número,"f":número,"fib":número,"found":["alimento y gramos que asumiste"],"unknown":["lo que no sea comida"]}. Comida: ${JSON.stringify(payload.text)}`, true);
+          const d = JSON.parse(raw.replace(/^```(?:json)?|```$/g, '').trim());
+          const num = v => Number.isFinite(+v) && +v >= 0 && +v < 20000 ? +(+v).toFixed(1) : null;
+          const meal = { name: payload.text.slice(0, 48), cal: num(d.cal), p: num(d.p), c: num(d.c), f: num(d.f), fib: num(d.fib) ?? 0 };
+          if ([meal.cal, meal.p, meal.c, meal.f].includes(null)) throw new Error('respuesta incompleta');
+          meal.found = Array.isArray(d.found) ? d.found.map(String) : [];
+          meal.unknown = Array.isArray(d.unknown) ? d.unknown.map(String) : [];
+          return meal.found.length ? meal : null;
+        }
+        const { name, ...profile } = state.profile;
+        const context = `Datos de la persona: ${JSON.stringify(profile)}. Metas de hoy: ${JSON.stringify(state.targets)}.`;
+        if (taskType === 'assistant_chat') {
+          return await askGemini(`Eres el asistente de una app de entreno y nutrición. Responde en español, con palabras sencillas y en máximo 120 palabras. No des diagnósticos médicos. ${context} Pregunta: ${JSON.stringify(payload.question)}`);
+        }
+        if (taskType === 'cycle_diagnosis') {
+          return await askGemini(`Eres un entrenador y orientador de nutrición. Con estos datos escribe un diagnóstico en español sencillo, máximo 4 líneas que empiecen con •, sin inventar datos que falten. ${context} Resumen calculado por la app: ${payload.summary}`);
+        }
+      } catch (e) {
+        console.warn(e);
+        showToast(`Gemini: ${e.message}. Usé el cálculo de la app.`);
+      }
       return null;
     };
+
+    function renderGeminiStatus() {
+      document.getElementById('geminiStatus').textContent = localStorage.getItem(GEMINI_KEY) ? 'Clave guardada en este celular.' : 'Sin clave. La app usa sus reglas locales.';
+    }
+
+    async function saveGeminiKey() {
+      const input = document.getElementById('geminiKeyInput');
+      const key = input.value.trim() || localStorage.getItem(GEMINI_KEY);
+      if (!key) return showToast('Pega primero tu clave');
+      localStorage.setItem(GEMINI_KEY, key);
+      input.value = '';
+      const status = document.getElementById('geminiStatus');
+      status.textContent = 'Probando la conexión...';
+      try {
+        await askGemini('Responde solo: listo');
+        status.textContent = 'Conectado con Gemini.';
+      } catch (e) {
+        status.textContent = `No se pudo conectar: ${e.message}.`;
+      }
+    }
+
+    function deleteGeminiKey() {
+      localStorage.removeItem(GEMINI_KEY);
+      renderGeminiStatus();
+      showToast('Clave borrada');
+    }
 
     const DEFAULT_FOODS = [
       { id: 'f1', name: 'Pechuga de pollo cruda', cal: 120, p: 22.5, c: 0, f: 2.6, fib: 0 },
@@ -1050,7 +1150,7 @@
         if (q.includes('recomposición') || q.includes('recomp')) {
           return 'La **recomposición corporal** busca perder grasa y ganar o mantener masa muscular simultáneamente, normalmente con un déficit ligero o calorías cercanas al mantenimiento y alta ingesta de proteína (~2.1g/kg) + entrenamiento de fuerza.';
         }
-        return 'Por ahora respondo sobre TDEE, RIR, 1RM, recomposición, alimentos en crudo e instalación. La conexión con Gemini todavía no está activa.';
+        return 'Por ahora respondo sobre TDEE, RIR, 1RM, recomposición, alimentos en crudo e instalación. Para preguntas libres, pega tu clave de Gemini en Perfil.';
       }
     };
 
@@ -1288,11 +1388,16 @@
       });
     }
 
-    function runCycleDiagnosis() {
-      ApexAIEngine.computeAdaptiveTargets();
-      document.getElementById('aiCycleDiagnosis').textContent = ApexAIEngine.generateCycleDiagnosis();
+    async function runCycleDiagnosis() {
       renderDashboard();
-      showToast('Diagnóstico IA actualizado');
+      const box = document.getElementById('aiCycleDiagnosis');
+      const summary = ApexAIEngine.generateCycleDiagnosis();
+      const date = currentDate;
+      box.textContent = 'Analizando...';
+      const external = await window.EXTERNAL_AI_HOOK('cycle_diagnosis', { summary });
+      if (date !== currentDate) return;
+      box.textContent = external ? external.replace(/\*\*/g, '') : summary;
+      if (external || !localStorage.getItem(GEMINI_KEY)) showToast('Diagnóstico actualizado');
     }
 
     // ==================== WORKOUT MODULE ====================
@@ -1867,7 +1972,7 @@
       try { external = await window.EXTERNAL_AI_HOOK('assistant_chat', { question: q, profile: state.profile }); } catch (e) { console.warn(e); }
       const ans = external || ApexAIEngine.answerAssistant(q);
 
-      box.innerHTML += `<div class="bg-surface border border-zinc-800 rounded-xl p-2.5 text-zinc-200 mr-4 leading-relaxed">${esc(ans).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/[*`]/g, '')}</div>`;
+      box.innerHTML += `<div class="bg-surface border border-zinc-800 rounded-xl p-2.5 text-zinc-200 mr-4 leading-relaxed whitespace-pre-line">${esc(ans).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/[*`]/g, '')}</div>`;
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1886,6 +1991,7 @@
       document.getElementById('profNotes').value = p.notes || '';
 
       syncTargetDisplays();
+      renderGeminiStatus();
     }
 
     function syncTargetDisplays() {
@@ -1949,6 +2055,7 @@
     function resetAllData() {
       if (confirm('¿Seguro que deseas borrar todo tu historial local? Exporta un respaldo antes si lo necesitas.')) {
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(GEMINI_KEY);
         location.reload();
       }
     }
