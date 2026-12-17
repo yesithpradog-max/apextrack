@@ -1,6 +1,6 @@
 // Guarda la app en el celular para que abra sin internet.
 // Con internet siempre baja la versión nueva; sin internet usa la guardada.
-const CACHE = 'apextrack-v2';
+const CACHE = 'apextrack-v3';
 const FILES = ['./', 'index.html', 'styles.css', 'chart.min.js', 'workout.js', 'lucide.min.js', 'manifest.json',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 

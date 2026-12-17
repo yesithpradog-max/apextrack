@@ -319,6 +319,13 @@
         <div id="aiMealPreview" class="hidden bg-zinc-950 border border-emerald-500/40 rounded-xl p-3 space-y-2"></div>
       </div>
 
+      <div class="bg-slatecard border border-zinc-800/90 rounded-2xl p-4 shadow-xl space-y-2.5">
+        <h3 class="text-xs font-bold text-white">¿Qué como hoy?</h3>
+        <textarea id="menuWishes" rows="2" placeholder="Opcional: lo que tienes, gustos, presupuesto o tiempo para cocinar" class="w-full bg-surface border border-zinc-800 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+        <button type="button" onclick="suggestMenu()" id="btnMenu" class="w-full py-2.5 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-extrabold active:scale-95">Proponer menú de hoy</button>
+        <div id="menuResult" class="space-y-2"></div>
+      </div>
+
       <div id="mealsContainer" class="space-y-3"></div>
 
     </section>
@@ -457,7 +464,7 @@
   
 
   <!-- ==================== FLOATING AI ASSISTANT BUBBLE & PANEL ==================== -->
-  <button type="button" onclick="toggleAiAssistant()" id="aiBubbleBtn" class="fixed bottom-20 right-4 z-40 w-13 h-13 p-3.5 rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-white shadow-2xl shadow-blue-600/30 hover:scale-105 active:scale-95 transition flex items-center justify-center" aria-label="Asistente IA">
+  <button type="button" onclick="toggleAiAssistant()" id="aiBubbleBtn" class="fixed bottom-20 right-4 z-40 w-13 h-13 p-3.5 rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-white shadow-2xl shadow-blue-600/30 hover:scale-105 active:scale-95 transition flex items-center justify-center" aria-label="Asistente">
     <i data-lucide="bot" class="w-6 h-6"></i>
   </button>
 
@@ -468,17 +475,15 @@
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
         </div>
         <div>
-          <p class="text-xs font-extrabold text-white leading-none">Asistente IA ApexTrack</p>
-          <p class="text-[10px] text-emerald-400 mt-0.5">App · Términos · Preguntas generales</p>
+          <p class="text-xs font-extrabold text-white leading-none">Asistente ApexTrack</p>
+          <p class="text-[10px] text-emerald-400 mt-0.5">Entreno, comida y dudas</p>
         </div>
       </div>
-      <button type="button" onclick="toggleAiAssistant()" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="flex items-center gap-3"><button type="button" onclick="clearChat()" class="text-[10px] font-bold text-zinc-400 hover:text-white">Borrar chat</button><button type="button" onclick="toggleAiAssistant()" class="text-zinc-400 hover:text-white" aria-label="Cerrar"><i data-lucide="x" class="w-4 h-4"></i></button></div>
     </div>
 
     <div id="aiChatMessages" class="p-3 overflow-y-auto space-y-2.5 flex-1 text-xs">
-      <div class="bg-surface border border-zinc-800/80 rounded-xl p-2.5 text-zinc-200 leading-relaxed">
-        ¡Hola! Pregúntame cómo usar cualquier función de la página, qué significa un término (TDEE, RIR, 1RM, recomposición, macros en crudo...) o cualquier duda general.
-      </div>
+      <div id="chatGreeting" class="bg-surface border border-zinc-800/80 rounded-xl p-2.5 text-zinc-200 leading-relaxed">Hola. Puedo armarte la rutina, decirte qué comer, ajustar tus metas o resolver dudas de entreno. Tengo en cuenta tu perfil y lo que has registrado.</div>
     </div>
 
     <div class="p-2.5 bg-zinc-900/90 border-t border-zinc-800 flex items-center gap-2">
@@ -1453,7 +1458,8 @@
                     </div>
                     <div class="flex items-center gap-2">
                       <span class="text-xs font-bold text-white">${Math.round(it.cal)}</span>
-                      <button type="button" onclick="removeFoodItem('${slot}', ${idx})" class="text-zinc-500 hover:text-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      ${it.grams > 1 ? `<button type="button" onclick="editFoodItem('${slot}', ${idx})" class="text-[10px] font-bold text-blue-400">Editar</button>` : ''}
+                      <button type="button" onclick="removeFoodItem('${slot}', ${idx})" class="text-zinc-500 hover:text-red-400" aria-label="Borrar"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                     </div>
                   </div>
                 `).join('')}
@@ -1477,13 +1483,13 @@
       const q = document.getElementById('foodSearchInput').value.toLowerCase();
       const list = state.foods.filter(f => f.name.toLowerCase().includes(q));
       document.getElementById('foodSearchList').innerHTML = list.map(f => `
-        <button type="button" onclick="selectFoodForMeal('${f.id}')" class="w-full text-left bg-surface hover:bg-zinc-800 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between">
+        <div class="flex items-center gap-2"><button type="button" onclick="selectFoodForMeal('${f.id}')" class="flex-1 text-left bg-surface hover:bg-zinc-800 border border-zinc-800 rounded-xl p-2.5 flex items-center justify-between">
           <div>
             <p class="text-xs font-semibold text-white">${esc(f.name)}</p>
             <p class="text-[10px] text-zinc-400">P:${f.p} C:${f.c} G:${f.f} (por 100g)</p>
           </div>
           <span class="text-xs font-bold text-emerald-400">${f.cal} kcal</span>
-        </button>`).join('');
+        </button>${String(f.id).startsWith('cf') ? `<button type="button" onclick="deleteCustomFood('${f.id}')" class="text-[10px] font-bold text-red-400">Borrar</button>` : ''}</div>`).join('');
     }
 
     function selectFoodForMeal(id) {
@@ -1556,6 +1562,25 @@
       showToast('Grasa de cocción añadida');
     }
 
+    function editFoodItem(slot, idx) {
+      const it = ensureDay(currentDate).meals[slot][idx];
+      const g = parseFloat(String(prompt(`¿Cuántos gramos de ${it.name}?`, Math.round(it.grams)) || '').replace(',', '.'));
+      if (!(g > 0) || g > 5000) return;
+      const k = g / it.grams;
+      ['cal', 'p', 'c', 'f', 'fib'].forEach(f => it[f] = (it[f] || 0) * k);
+      it.grams = g;
+      if (it.qtyLabel) it.qtyLabel = `${Math.round(g)} g`;
+      saveState();
+      renderNutrition();
+    }
+
+    function deleteCustomFood(id) {
+      if (!confirm('¿Borrar este alimento de tu lista?')) return;
+      state.foods = state.foods.filter(f => f.id !== id);
+      saveState();
+      renderFoodSearchList();
+    }
+
     function removeFoodItem(slot, idx) {
       ensureDay(currentDate).meals[slot].splice(idx, 1);
       saveState();
@@ -1574,6 +1599,57 @@
       saveState();
       renderNutrition();
       showToast('Comidas de ayer clonadas');
+    }
+
+    // Menú propuesto: se calcula lo que falta del día y se reparte entre las comidas
+    let pendingMenu = null;
+
+    async function suggestMenu() {
+      const out = document.getElementById('menuResult');
+      if (!localStorage.getItem(GEMINI_KEY)) { out.innerHTML = '<p class="text-[11px] text-zinc-400">Para esto pega tu clave de Gemini en Perfil.</p>'; return; }
+      const eaten = getDayTotals(currentDate);
+      const tg = state.targets;
+      const left = { cal: Math.max(0, Math.round(tg.cal - eaten.cal)), p: Math.max(0, Math.round(tg.p - eaten.p)), c: Math.max(0, Math.round(tg.c - eaten.c)), f: Math.max(0, Math.round(tg.f - eaten.f)) };
+      const btn = document.getElementById('btnMenu');
+      btn.disabled = true; btn.textContent = 'Armando el menú...';
+      try {
+        const raw = await askGemini(`${buildContext()}
+Ya comió hoy: ${JSON.stringify({ kcal: Math.round(eaten.cal), p: Math.round(eaten.p), c: Math.round(eaten.c), f: Math.round(eaten.f) })}. Le falta por comer: ${JSON.stringify(left)}.
+Pedido de la persona: ${JSON.stringify(document.getElementById('menuWishes').value.trim() || 'ninguno')}.
+Propón las comidas que le quedan de hoy entre Desayuno, Almuerzo, Cena y Snacks, con comida fácil de conseguir en Colombia y pesos en crudo o seco. Que la suma se acerque a lo que le falta. Responde solo JSON: [{"slot":"Desayuno|Almuerzo|Cena|Snacks","platos":[{"name":"alimento","grams":número,"cal":número,"p":número,"c":número,"f":número,"fib":número}],"nota":"cómo prepararlo en una frase"}]`, true, { models: SMART_MODELS });
+        const num = v => Number.isFinite(+v) && +v >= 0 && +v < 5000 ? +v : null;
+        pendingMenu = parseJson(raw).filter(m => MEAL_SLOTS.includes(m.slot) && Array.isArray(m.platos)).map(m => ({
+          slot: m.slot, nota: String(m.nota || ''),
+          platos: m.platos.map(p => ({ name: String(p.name).slice(0, 50), grams: num(p.grams) || 100, cal: num(p.cal), p: num(p.p), c: num(p.c), f: num(p.f), fib: num(p.fib) || 0 })).filter(p => [p.cal, p.p, p.c, p.f].every(v => v !== null))
+        })).filter(m => m.platos.length);
+        if (!pendingMenu.length) throw new Error('la respuesta llegó vacía');
+        renderMenu();
+      } catch (e) {
+        out.innerHTML = `<p class="text-[11px] text-amber-300">No se pudo armar el menú: ${esc(e.message)}.</p>`;
+      }
+      btn.disabled = false; btn.textContent = 'Proponer menú de hoy';
+    }
+
+    function renderMenu() {
+      document.getElementById('menuResult').innerHTML = pendingMenu.map((m, i) => {
+        const t = m.platos.reduce((a, p) => ({ cal: a.cal + p.cal, p: a.p + p.p }), { cal: 0, p: 0 });
+        return `<div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-1">
+          <div class="flex items-center justify-between"><p class="text-xs font-bold text-white">${m.slot}</p><p class="text-[11px] text-emerald-400">${Math.round(t.cal)} kcal · ${Math.round(t.p)} g proteína</p></div>
+          <p class="text-[11px] text-zinc-300">${m.platos.map(p => `${esc(p.name)} ${Math.round(p.grams)} g`).join(' · ')}</p>
+          ${m.nota ? `<p class="text-[10px] text-zinc-500">${esc(m.nota)}</p>` : ''}
+          <button type="button" onclick="registerMenuMeal(${i})" class="mt-1 px-3 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 text-[11px] font-extrabold">Registrar</button></div>`;
+      }).join('');
+    }
+
+    function registerMenuMeal(i) {
+      const m = pendingMenu[i];
+      if (!m) return;
+      m.platos.forEach(p => ensureDay(currentDate).meals[m.slot].push({ ...p, qtyLabel: `${Math.round(p.grams)} g` }));
+      pendingMenu.splice(i, 1);
+      saveState();
+      renderNutrition();
+      renderMenu();
+      showToast(`Registrado en ${m.slot}`);
     }
 
     function openCustomFoodModal() { document.getElementById('customFoodModal').classList.remove('hidden'); }
@@ -1640,6 +1716,7 @@
       panel.classList.toggle('hidden');
       lucide.createIcons();
       placeAiPanel();
+      renderChat();
     }
 
     // El chat se abre junto a la burbuja: arriba o abajo de ella, donde haya más espacio
@@ -1665,21 +1742,77 @@
       });
     }
 
+    // La conversación se guarda en el celular y se envía completa para que el asistente la recuerde
+    const CHAT_KEY = 'apextrack_chat';
+    let chat = [];
+    try { chat = (JSON.parse(localStorage.getItem(CHAT_KEY)) || []).filter(m => m && ['user', 'model'].includes(m.role) && typeof m.text === 'string').slice(-40); } catch (e) {}
+    let chatBusy = false;
+
+    const bubbleHtml = m => m.role === 'user'
+      ? `<div class="bg-blue-600/20 border border-blue-500/30 rounded-xl p-2.5 text-white ml-6 whitespace-pre-line">${esc(m.text)}</div>`
+      : `<div class="bg-surface border border-zinc-800 rounded-xl p-2.5 text-zinc-200 mr-4 leading-relaxed whitespace-pre-line">${esc(m.text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/[*`#]/g, '')}</div>`;
+
+    function renderChat() {
+      const box = document.getElementById('aiChatMessages');
+      box.innerHTML = box.querySelector('#chatGreeting').outerHTML + chat.map(bubbleHtml).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearChat() {
+      if (chat.length && !confirm('¿Borrar toda la conversación?')) return;
+      chat = [];
+      localStorage.removeItem(CHAT_KEY);
+      renderChat();
+    }
+
+    // Lo que el asistente sabe de ti: perfil, metas y los últimos días
+    function buildContext() {
+      const { name, ...profile } = state.profile;
+      const days = getPastDates(7, getTodayStr()).map(d => {
+        const day = state.days[d];
+        if (!day) return null;
+        const t = getDayTotals(d);
+        return { fecha: d, kcal: Math.round(t.cal), proteina: Math.round(t.p), peso: day.bio.weight || undefined, pasos: day.bio.steps || undefined,
+          entreno: day.workout.map(w => `${findEx(w.exId).name}: ${validSets(w).map(s => `${s.w}x${s.r}`).join(' ')}`).filter(x => !x.endsWith(': ')) };
+      }).filter(Boolean);
+      const plan = state.plan.days.map(d => `${dayName(d)}: ${planOf(d).map(id => findEx(id).name).join(', ') || 'sin ejercicios'}`);
+      return `Hoy es ${new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}.
+Perfil (sexo M/F, objetivo cut=definición, recomp, maint, bulk): ${JSON.stringify(profile)}.
+Metas diarias: ${JSON.stringify(state.targets)}.
+Rutina semanal: ${plan.length ? plan.join(' | ') : 'todavía no tiene'}.
+Últimos 7 días: ${JSON.stringify(days)}.`;
+    }
+
+    const CHAT_SYSTEM = `Eres el asistente de ApexTrack, una app de entreno y nutrición, y hablas con una persona que va al gimnasio. Responde siempre en español colombiano, con palabras sencillas y de forma directa. Actúa como un buen entrenador y orientador de nutrición: da respuestas completas y útiles, con ejercicios, series, repeticiones, porciones y gramos concretos cuando haga falta, sin recortar por brevedad. Usa los datos de la persona y no los inventes: si falta algo para responder bien, pregúntalo. Recuerda lo hablado antes en la conversación. Para comida, usa alimentos fáciles de conseguir en Colombia. No diagnostiques enfermedades; si hay dolor fuerte o una condición médica, sugiere ver a un profesional. Usa listas solo cuando ayuden. Cuando te pidan una rutina o un menú, recuerda que pueden armarlos con los botones de la app en Entreno y Nutrición.`;
+
     async function sendAiAssistantMessage() {
       const input = document.getElementById('aiChatInput');
-      const box = document.getElementById('aiChatMessages');
       const q = input.value.trim();
-      if (!q) return;
-
-      box.innerHTML += `<div class="bg-blue-600/20 border border-blue-500/30 rounded-xl p-2.5 text-white ml-6">${esc(q)}</div>`;
+      if (!q || chatBusy) return;
       input.value = '';
-
-      let external = null;
-      try { external = await window.EXTERNAL_AI_HOOK('assistant_chat', { question: q, profile: state.profile }); } catch (e) { console.warn(e); }
-      const ans = external || ApexAIEngine.answerAssistant(q);
-
-      box.innerHTML += `<div class="bg-surface border border-zinc-800 rounded-xl p-2.5 text-zinc-200 mr-4 leading-relaxed whitespace-pre-line">${esc(ans).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/[*`]/g, '')}</div>`;
+      chat.push({ role: 'user', text: q });
+      const box = document.getElementById('aiChatMessages');
+      renderChat();
+      box.innerHTML += '<div id="chatTyping" class="text-[11px] text-zinc-500 px-1">Escribiendo...</div>';
       box.scrollTop = box.scrollHeight;
+      chatBusy = true;
+
+      let answer = null;
+      if (localStorage.getItem(GEMINI_KEY)) {
+        try {
+          answer = await askGemini('', false, {
+            models: SMART_MODELS, system: `${CHAT_SYSTEM}\n\n${buildContext()}`,
+            contents: chat.slice(-30).map(m => ({ role: m.role, parts: [{ text: m.text }] }))
+          });
+        } catch (e) {
+          showToast(`Gemini: ${e.message}. Respondí con lo básico.`);
+        }
+      }
+      chat.push({ role: 'model', text: answer || ApexAIEngine.answerAssistant(q) });
+      chat = chat.slice(-40);
+      try { localStorage.setItem(CHAT_KEY, JSON.stringify(chat)); } catch (e) {}
+      chatBusy = false;
+      renderChat();
     }
 
     // ==================== PROFILE & BACKUP ====================
@@ -1762,6 +1895,7 @@
       if (confirm('¿Seguro que deseas borrar todo tu historial local? Exporta un respaldo antes si lo necesitas.')) {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(GEMINI_KEY);
+        localStorage.removeItem(CHAT_KEY);
         location.reload();
       }
     }
